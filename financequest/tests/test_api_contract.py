@@ -5,9 +5,13 @@ class APIScaffoldTests(unittest.TestCase):
     def setUp(self):
         self.client = create_app({"TESTING": True}).test_client()
 
+    def test_transactions_require_authentication(self):
+        result = self.client.get("/api/transactions/")
+        self.assertEqual(result.status_code, 401)
+
     def test_api_stubs_are_explicitly_unimplemented(self):
         # Replace these assertions as endpoints become functional.
-        for path in ["/api/dashboard/", "/api/transactions/", "/api/budgets/",
+        for path in ["/api/dashboard/", "/api/budgets/",
                      "/api/savings/", "/api/mascot/"]:
             with self.subTest(path=path):
                 result = self.client.get(path)
