@@ -9,11 +9,13 @@ bp = Blueprint("budgets", __name__, url_prefix="/api/budgets")
 
 @bp.route("/", methods=["GET"])
 def get_budgets():
-    # TODO: Connect to the database and fetch budgets for the current month
-    # db = get_db()
-    # budgets = db.execute("SELECT * FROM budgets").fetchall()
+    #connect to db
+    db = get_db()
+    #get all budgets for the current user
+    budgets = db.execute("SELECT * FROM budgets").fetchall()
 
     results = []
+    return jsonify(results), 200
 
     # Example loop structure to calculate spending per category
     # for row in budgets:
@@ -21,13 +23,13 @@ def get_budgets():
     #     limit_amount = row["limit_amount"]
     #
     #     # TODO: Query transactions table to sum spending for this category
-    #     spent = 0.0
-    #
-    #     results.append({
-    #         "category": category,
-    #         "limit": limit_amount,
-    #         "spent": spent
-    #     })
+    spent = 0.0
+    for row in budgets:
+        results.append({
+            "category": row["category"],
+            "limit": row["limit_amount"],
+            "spent": 0.0
+        })
 
     return jsonify(results), 200
 
