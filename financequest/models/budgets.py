@@ -15,14 +15,11 @@ def get_budgets():
     budgets = db.execute("SELECT * FROM budgets").fetchall()
 
     results = []
-    return jsonify(results), 200
+  
 
     # Example loop structure to calculate spending per category
-    # for row in budgets:
-    #     category = row["category"]
-    #     limit_amount = row["limit_amount"]
-    #
-    #     # TODO: Query transactions table to sum spending for this category
+   
+    # TODO: Query transactions table to sum spending for this category
     spent = 0.0
     for row in budgets:
         results.append({
@@ -30,7 +27,7 @@ def get_budgets():
             "limit": row["limit_amount"],
             "spent": 0.0
         })
-
+    
     return jsonify(results), 200
 
 
@@ -53,12 +50,15 @@ def set_budget():
         return jsonify({"error": "Budget amount must be a positive number"}), 400
 
     # TODO: Connect to database and insert or update the budget limit
-    # db = get_db()
-    # db.execute(
-    #     "INSERT OR REPLACE INTO budgets (category, amount) VALUES (?, ?)",
-    #     (category, amount)
-    # )
-    # db.commit()
+    db = get_db()
+    
+    #Insert or update the budget limit for the given category
+    db.execute(
+        "INSERT OR REPLACE INTO budgets (category, amount) VALUES (?, ?)",
+         (category, amount)
+    )
+    #save changes to the database
+    db.commit()
 
     return jsonify({
         "message": "Budget saved",
