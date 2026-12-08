@@ -1,119 +1,84 @@
-"""TODO: SQLite access for budgets. Parameterized queries only; scope by user ID."""
-from flask import Blueprint, jsonify, request
-
-# Import your database connection or helper functions here
-# from app.db import get_db
-
-bp = Blueprint("budgets", __name__, url_prefix="/api/budgets")
+"""SQLite budget management and spending calculations."""
+from services.database import get_db
 
 
-@bp.route("/", methods=["GET"])
-def get_budgets():
-    #connect to db
-    db = get_db()
-    #get all budgets for the current user
-    budgets = db.execute("SELECT * FROM budgets").fetchall()
+def get_budgets(user_id, month):
+    rows = get_db().execute(
+        """
+        SELECT b.id, b.category, b.month, b.limit_cents,
+            COALESCE((
+                SELECT SUM(t.amount_cents)
+                FROM transactions t
+                WHERE t.user_id = b.user_id
+                AND t.category = b.category
+                AND t.kind = 'expense'
+                AND substr(t.occurred_on, 1, 7) = b.month
+            ), 0) AS spent_cents
+        FROM budgets b
+        WHERE b.user_id = ? AND b.month = ?
+        ORDER BY b.category
+        """,
+        (user_id, month)
+    ).fetchall()
 
     results = []
 
-    # Example loop structure to calculate spending per category
-    # for row in budgets:
-    #     category = row["category"]
-    #     limit_amount = row["limit_amount"]
-    #
-    #     # TODO: Query transactions table to sum spending for this category
-    #     spent = 0.0
-    #
-    #     results.append({
-    #         "category": category,
-    #         "limit": limit_amount,
-    #         "spent": spent
-    #     })
+    for row in rows:
+        item = dict(row)
+        limit = item["limit_cents"]
+        spent = item["spent_cents"]
 
-    return jsonify(results), 200
+        item["remaining_cents"] = limit - spent
+        item["percent_used"] = (
+            round(spent / limit * 100, 2)
+            if limit > 0 else 0
+        )
+
+        results.append(item)
+
+    return results
 
 
-@bp.route("/", methods=["POST"])
-def set_budget():
-    data = request.get_json()
-
-    # Check if the user actually sent JSON data
-    if not data:
-        return jsonify({"error": "No input data provided"}), 400
-
-    category = data.get("category")
-    amount = data.get("amount")
-
-    # Basic validation to make sure fields exist and amount is valid
-    if not category or amount is None:
-        return jsonify({"error": "Category and amount are required"}), 400
-
-    if type(amount) not in (int, float) or amount <= 0:
-        return jsonify({"error": "Budget amount must be a positive number"}), 400
-
-    # TODO: Connect to database and insert or update the budget limit
+def set_budget(user_id, category, month, limit_cents):
     db = get_db()
-    
-    #insert budget limit for the given category
+
     db.execute(
-        "INSERT OR REPLACE INTO budgets (category, limit_amount) VALUES (?, ?)",
-            (category, amount)
+        """
+        INSERT INTO budgets
+            (user_id, category, month, limit_cents)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(user_id, category, month)
+        DO UPDATE SET limit_cents = excluded.limit_cents
+        """,
+        (user_id, category, month, limit_cents)
     )
-    
-    #save changes to the database
-    db.commit()
-    
-    #Insert or update the budget limit for the given category
-    db.execute(
-        "INSERT OR REPLACE INTO budgets (category, amount) VALUES (?, ?)",
-         (category, amount)
-    )
-    #save changes to the database
+
     db.commit()
 
-    return jsonify({
-        "message": "Budget saved",
-        "category": category,
-        "amount": amount
-    }), 201
+    return next(
+        item for item in get_budgets(user_id, month)
+        if item["category"] == category
+    )
 
 
-@bp.route("/alerts", methods=["GET"])
-def get_budget_alerts():
-    # TODO: Fetch all budgets and total spending for each category from the database
-    db = get_db()
-    #get all budgets for the current user
-    budgets = db.execute("SELECT * FROM budgets").fetchall()
-    
-    budget_data = []
-    for row in budgets:
-        budget_data.append({
-            "category": row["category"],
-            "limit": row["limit_amount"],
-            "spent": 0.0  # Placeholder for actual spending; replace with real data
-        })  
+def get_budget_alerts(user_id, month):
     alerts = []
-    
 
-    # Example logic for checking the 80% and 100% thresholds
-    for item in budget_data:
-         limit = item["limit"]
-         spent = item["spent"]
-         
-         if limit > 0:
-            percent_used = (spent / limit) * 100
-    
-            if percent_used >= 100:
-                alerts.append({
-                    "category": item["category"],
-                    "level": "100%",
-                    "message": "You have reached or exceeded your budget limit."
-                })
-            elif percent_used >= 80:
-                alerts.append({
-                    "category": item["category"],
-                    "level": "80%",
-                    "message": "You have used at least 80% of your budget."
-                })
+    for item in get_budgets(user_id, month):
+        percent = item["percent_used"]
 
-    return jsonify(alerts), 200
+        if percent >= 100:
+            alerts.append({
+                "category": item["category"],
+                "level": "100%",
+                "message": "You have reached or exceeded your budget limit."
+            })
+
+        elif percent >= 80:
+            alerts.append({
+                "category": item["category"],
+                "level": "80%",
+                "message": "You have used at least 80% of your budget."
+            })
+
+    return alerts
