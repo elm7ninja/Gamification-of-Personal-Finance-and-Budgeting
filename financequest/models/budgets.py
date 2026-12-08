@@ -15,19 +15,21 @@ def get_budgets():
     budgets = db.execute("SELECT * FROM budgets").fetchall()
 
     results = []
-  
 
     # Example loop structure to calculate spending per category
-   
-    # TODO: Query transactions table to sum spending for this category
-    spent = 0.0
-    for row in budgets:
-        results.append({
-            "category": row["category"],
-            "limit": row["limit_amount"],
-            "spent": 0.0
-        })
-    
+    # for row in budgets:
+    #     category = row["category"]
+    #     limit_amount = row["limit_amount"]
+    #
+    #     # TODO: Query transactions table to sum spending for this category
+    #     spent = 0.0
+    #
+    #     results.append({
+    #         "category": category,
+    #         "limit": limit_amount,
+    #         "spent": spent
+    #     })
+
     return jsonify(results), 200
 
 
