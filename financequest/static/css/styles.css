@@ -913,3 +913,198 @@ footer {
     color: #6049c5;
 }
 
+
+/* FinanceQuest About page */
+
+.about-body {
+    background: #f4f3fa;
+    display: block;
+    margin: 0;
+}
+
+.about-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 30px 24px;
+}
+
+.about-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.about-navigation a {
+    text-decoration: none;
+}
+
+.about-hero {
+    background: linear-gradient(120deg, #6c5ce7, #9982ed);
+    color: white;
+    text-align: center;
+    padding: 48px 24px;
+    border-radius: 24px;
+    margin-bottom: 24px;
+}
+
+.about-logo {
+    font-size: 54px;
+}
+
+.about-hero h1 {
+    font-size: 42px;
+    margin: 8px 0;
+    color: white;
+}
+
+.about-hero p {
+    font-size: 18px;
+    margin: 12px 0;
+}
+
+.about-hero span {
+    opacity: .85;
+    font-size: 13px;
+}
+
+.about-section {
+    padding: 28px;
+    margin-bottom: 24px;
+}
+
+.about-section h2 {
+    margin: 0 0 16px;
+}
+
+.about-section p {
+    line-height: 1.7;
+    color: #64748b;
+}
+
+.team-leader {
+    background: #f0edff;
+    border: 1px solid #ddd5ff;
+    border-radius: 18px;
+    padding: 28px;
+    text-align: center;
+    margin: 24px 0 18px;
+}
+
+.team-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #e5dfff;
+    color: #6c5ce7;
+    font-size: 22px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 16px;
+}
+
+.team-leader h2,
+.team-member h3 {
+    margin: 10px 0;
+}
+
+.team-leader strong,
+.team-member strong {
+    color: #6c5ce7;
+}
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.team-member {
+    border: 1px solid #e7e4f2;
+    border-radius: 16px;
+    padding: 24px 16px;
+    text-align: center;
+    background: white;
+}
+
+.team-member p,
+.team-leader p {
+    margin: 8px 0 0;
+    font-size: 14px;
+}
+
+.university-section {
+    text-align: center;
+    border-top: 5px solid #f28c28;
+}
+
+.university-label {
+    color: #f28c28;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+}
+
+.technology-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.technology-list span {
+    background: #f0edff;
+    color: #6250c7;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.github-link {
+    display: inline-block;
+    text-decoration: none;
+    margin-top: 10px;
+}
+
+.about-footer {
+    text-align: center;
+    padding: 24px 10px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.about-nav-link {
+    display: block;
+    text-decoration: none;
+    color: #6c5ce7;
+    font-weight: 600;
+    padding: 14px;
+    margin-top: 12px;
+    border-radius: 10px;
+    background: #f0edff;
+}
+
+.app-signature {
+    text-align: center;
+    color: #8490a3;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 20px;
+}
+
+.app-signature a {
+    color: #6c5ce7;
+    text-decoration: none;
+}
+
+.auth-about-link {
+    display: block;
+    margin-top: 24px;
+    font-size: 13px;
+    color: #6c5ce7;
+    text-decoration: none;
+}
+

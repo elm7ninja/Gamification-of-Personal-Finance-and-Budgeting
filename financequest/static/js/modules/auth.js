@@ -129,6 +129,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
     `;
 
+
+    const aboutLink = document.createElement('a');
+    aboutLink.href = '/about';
+    aboutLink.className = 'auth-about-link';
+    aboutLink.textContent = 'About FinanceQuest · Meet the creators';
+    screen.querySelector('.auth-card').appendChild(aboutLink);
+
     document.body.appendChild(screen);
 
     const $auth = id => document.getElementById(id);

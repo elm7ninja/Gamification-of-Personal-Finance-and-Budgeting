@@ -72,6 +72,10 @@ def create_app(test_config=None):
     def index():
         return render_template("index.html")
 
+    @app.get("/about")
+    def about():
+        return render_template("about.html")
+
     @app.get("/api/health")
     def health():
         return jsonify(status="ok", app="FinanceQuest")
