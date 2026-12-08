@@ -32,5 +32,15 @@ CREATE TABLE IF NOT EXISTS transactions (
 CREATE TABLE IF NOT EXISTS mascots (
  user_id INTEGER PRIMARY KEY REFERENCES users(id),
  name TEXT NOT NULL DEFAULT 'Sprout', xp INTEGER NOT NULL DEFAULT 0 CHECK(xp >= 0),
- last_checkin TEXT
+ last_checkin TEXT,
+    animal TEXT NOT NULL DEFAULT 'chicken'
+        CHECK(animal IN ('chicken','dog','cat','dragon'))
+);
+
+CREATE TABLE IF NOT EXISTS savings_deposit_requests (
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    request_id TEXT NOT NULL,
+    goal_id INTEGER NOT NULL REFERENCES savings_goals(id),
+    amount_cents INTEGER NOT NULL,
+    PRIMARY KEY (user_id, request_id)
 );
