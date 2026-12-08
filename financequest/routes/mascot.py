@@ -71,3 +71,36 @@ def mascot_2():
     return jsonify(
         achievements(get_goals(user_id), mascot["xp"])
     ), 200
+
+
+@bp.route("/animal", methods=["PATCH"])
+def customize_animal():
+    user_id = session.get("user_id")
+
+    if user_id is None:
+        return jsonify(error="Authentication required"), 401
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify(error="Invalid input"), 400
+
+    animal = data.get("animal")
+
+    if animal not in ("chicken", "dog", "cat", "dragon"):
+        return jsonify(error="Invalid animal"), 400
+
+    from services.database import get_db
+
+    get_mascot(user_id)
+
+    db = get_db()
+
+    db.execute(
+        "UPDATE mascots SET animal = ? WHERE user_id = ?",
+        (animal, user_id)
+    )
+
+    db.commit()
+
+    return jsonify(get_mascot(user_id)), 200

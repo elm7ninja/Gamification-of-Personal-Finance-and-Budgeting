@@ -695,3 +695,221 @@ footer {
         grid-template-columns: repeat(2, minmax(0, 1fr))
     }
 }
+/* FinanceQuest authentication */
+#auth-screen {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #f3f1ff, #ded8ff);
+    box-sizing: border-box;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 36px;
+    background: white;
+    border-radius: 22px;
+    box-sizing: border-box;
+    text-align: center;
+    box-shadow: 0 15px 50px rgba(108, 92, 231, .15);
+}
+
+.auth-card h1 {
+    color: #6c5ce7;
+    margin: 0 0 8px;
+    font-size: 34px;
+}
+
+.auth-card h2 {
+    margin: 26px 0 18px;
+}
+
+#auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#auth-form .field {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+}
+
+#auth-form [hidden] {
+    display: none;
+}
+
+#auth-error {
+    color: #dc2626;
+    font-size: 14px;
+}
+
+#auth-submit {
+    padding: 14px;
+}
+
+
+/* Financial notifications */
+
+.notification-container {
+    position: relative;
+}
+
+#notification-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 12px);
+    width: min(350px, 85vw);
+    max-height: 450px;
+    overflow-y: auto;
+    background: white;
+    border: 1px solid #e9e5f5;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, .14);
+    z-index: 1000;
+    text-align: left;
+}
+
+#notification-panel[hidden] {
+    display: none;
+}
+
+#notification-panel h3 {
+    margin: 0 0 12px;
+}
+
+.financial-notification {
+    padding: 13px;
+    margin: 10px 0;
+    border-radius: 12px;
+    background: #f4f1ff;
+    border-left: 4px solid #6c5ce7;
+}
+
+.financial-notification.warning {
+    background: #fff7ed;
+    border-left-color: #d97706;
+}
+
+.financial-notification.success {
+    background: #edf9f3;
+    border-left-color: #16a34a;
+}
+
+.financial-notification p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 6px 0 0;
+}
+
+#notification-count {
+    font-weight: bold;
+}
+
+#desktop-notifications {
+    width: 100%;
+    margin-top: 12px;
+}
+
+
+/* Final interface improvements */
+
+.profile {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+#notification-panel {
+    white-space: normal;
+    font-weight: normal;
+}
+
+.transaction-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 12px;
+}
+
+.transaction-actions .btn {
+    padding: 7px 12px;
+    font-size: 12px;
+}
+
+.danger-button {
+    background: #fce8e8;
+    color: #b91c1c;
+}
+
+.danger-button:hover {
+    background: #fbd1d1;
+}
+
+@media (max-width: 700px) {
+    .transaction {
+        flex-wrap: wrap;
+    }
+
+    .transaction-actions {
+        margin: 8px 0 0;
+    }
+}
+
+
+/* Final layout and spacing improvements */
+
+#budget-allocation {
+    display: block;
+    position: static;
+    margin: 16px 0 0 !important;
+    padding: 10px 14px;
+    line-height: 1.6;
+    background: #f5f7fb;
+    border-radius: 10px;
+}
+
+.formrow {
+    gap: 10px;
+    align-items: center;
+}
+
+.content {
+    align-self: start;
+    align-content: start;
+    justify-content: flex-start;
+    min-height: 100vh;
+}
+
+.card .sectiondesc {
+    line-height: 1.5;
+    margin-top: 12px;
+    margin-bottom: 16px;
+}
+
+#all-tx .transaction {
+    justify-content: flex-start;
+}
+
+#all-tx .txamount {
+    margin-left: auto;
+    text-align: right;
+}
+
+#all-tx .transaction-actions {
+    min-width: 110px;
+    justify-content: flex-end;
+}
+
+.stagebox .stage {
+    background: #e9e3fc;
+    color: #6049c5;
+}
+
