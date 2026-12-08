@@ -13,10 +13,14 @@ class APIScaffoldTests(unittest.TestCase):
         result = self.client.get("/api/budgets/")
         self.assertEqual(result.status_code, 401)
 
+    def test_savings_require_authentication(self):
+        result = self.client.get("/api/savings/")
+        self.assertEqual(result.status_code, 401)
+
     def test_api_stubs_are_explicitly_unimplemented(self):
         # Replace these assertions as endpoints become functional.
         for path in ["/api/dashboard/", 
-                     "/api/savings/", "/api/mascot/"]:
+                      "/api/mascot/"]:
             with self.subTest(path=path):
                 result = self.client.get(path)
                 self.assertEqual(result.status_code, 501)
