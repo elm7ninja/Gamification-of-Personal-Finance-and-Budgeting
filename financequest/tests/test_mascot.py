@@ -24,6 +24,18 @@ class MascotTests(unittest.TestCase):
             "display_name": "Mascot User"
         })
 
+        self.client.post("/api/transactions/", json={
+            "category": "Income",
+            "description": "Test monthly income",
+            "amount_cents": 280000,
+            "kind": "income"
+        })
+
+        self.client.post("/api/budgets/", json={
+            "category": "Food & Dining",
+            "limit_cents": 40000
+        })
+
     def get_mascot(self):
         return self.client.get("/api/mascot/").json
 
@@ -45,6 +57,18 @@ class MascotTests(unittest.TestCase):
             "/api/mascot/", json={"name": ""}
         )
         self.assertEqual(response.status_code, 400)
+
+    def test_reward_rejected_when_over_budget(self):
+        self.client.post("/api/transactions/", json={
+            "category": "Food & Dining",
+            "description": "Over budget expense",
+            "amount_cents": 45000,
+            "kind": "expense"
+        })
+
+        response = self.client.post("/api/mascot/checkin")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.get_mascot()["xp"], 0)
 
     def test_daily_checkin(self):
         response = self.client.post("/api/mascot/checkin")

@@ -23,6 +23,13 @@ class SavingsTests(unittest.TestCase):
             "display_name": "Savings User"
         })
 
+        self.client.post("/api/transactions/", json={
+            "category": "Income",
+            "description": "Test monthly income",
+            "amount_cents": 280000,
+            "kind": "income"
+        })
+
         self.goal = {
             "name": "Emergency Fund",
             "target_cents": 50000
@@ -38,6 +45,36 @@ class SavingsTests(unittest.TestCase):
             f"/api/savings/{goal_id}/deposit",
             json={"amount_cents": amount}
         )
+
+    def test_insufficient_funds(self):
+        goal = self.create_goal().json
+        response = self.deposit(goal["id"], 300000)
+
+        self.assertEqual(response.status_code, 400)
+
+        goals = self.client.get("/api/savings/").json
+        self.assertEqual(goals[0]["saved_cents"], 0)
+
+    def test_duplicate_deposit_request(self):
+        goal = self.create_goal().json
+
+        payload = {
+            "amount_cents": 10000,
+            "request_id": "unique-test-deposit"
+        }
+
+        url = f"/api/savings/{goal['id']}/deposit"
+
+        first = self.client.post(url, json=payload)
+        second = self.client.post(url, json=payload)
+
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(second.json["saved_cents"], 10000)
+
+        transactions = self.client.get("/api/transactions/").json
+        deposits = [t for t in transactions if t["kind"] == "saving"]
+        self.assertEqual(len(deposits), 1)
 
     def test_create_goal(self):
         response = self.create_goal()
@@ -101,6 +138,7 @@ class SavingsTests(unittest.TestCase):
             "/api/transactions/"
         ).json
 
+        transactions = [t for t in transactions if t["kind"] == "saving"]
         self.assertEqual(len(transactions), 1)
         self.assertEqual(transactions[0]["kind"], "saving")
         self.assertEqual(

@@ -3,6 +3,7 @@ from datetime import date
 from services.database import get_db
 from services.gamification import average_growth, growth_stage
 from models.savings import get_goals
+from models.budgets import get_budgets
 
 
 def get_mascot(user_id):
@@ -34,6 +35,11 @@ def get_mascot(user_id):
         mascot["last_checkin"] != date.today().isoformat()
     )
 
+    mascot["reward_eligible"] = checkin_eligible(user_id)
+    mascot["can_checkin"] = (
+        mascot["can_checkin"] and mascot["reward_eligible"]
+    )
+
     return mascot
 
 
@@ -48,6 +54,33 @@ def rename_mascot(user_id, name):
     db.commit()
 
     return get_mascot(user_id)
+
+
+def checkin_eligible(user_id):
+    month = date.today().strftime("%Y-%m")
+    budgets = get_budgets(user_id, month)
+
+    if not budgets:
+        return False
+
+    if any(b["spent_cents"] > b["limit_cents"] for b in budgets):
+        return False
+
+    totals = get_db().execute(
+        """
+        SELECT
+            COALESCE(SUM(CASE WHEN kind = 'income'
+                THEN amount_cents ELSE 0 END), 0) AS income,
+            COALESCE(SUM(CASE WHEN kind = 'expense'
+                THEN amount_cents ELSE 0 END), 0) AS expenses
+        FROM transactions
+        WHERE user_id = ?
+        AND substr(occurred_on, 1, 7) = ?
+        """,
+        (user_id, month)
+    ).fetchone()
+
+    return totals["income"] > 0 and totals["expenses"] <= totals["income"]
 
 
 def checkin(user_id):

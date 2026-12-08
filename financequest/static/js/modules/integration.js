@@ -19,7 +19,8 @@ const FinanceAPI = {
 
     deposit: (id, amount) =>
         Auth.api(`/api/savings/${id}/deposit`, 'POST', {
-            amount_cents: amount
+            amount_cents: amount,
+            request_id: crypto.randomUUID()
         }),
 
     renameMascot: name =>
@@ -113,6 +114,8 @@ async function refreshFinanceData() {
     $('checkin-status').textContent =
         data.mascot.can_checkin
         ? 'You can check in today.'
+        : !data.mascot.reward_eligible
+        ? 'Set your income and stay within your budgets to earn XP.'
         : 'You have already checked in today.';
 
     const history = state.history;

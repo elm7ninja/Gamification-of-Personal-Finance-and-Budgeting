@@ -48,6 +48,13 @@ def mascot_1():
     if user_id is None:
         return jsonify(error="Authentication required"), 401
 
+    from models.mascot import checkin_eligible
+
+    if not checkin_eligible(user_id):
+        return jsonify(
+            error="Set a budget and stay within your spending limits to earn XP."
+        ), 400
+
     awarded, mascot = checkin(user_id)
 
     if not awarded:

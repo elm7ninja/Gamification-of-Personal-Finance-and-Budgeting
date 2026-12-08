@@ -57,7 +57,16 @@ def savings_2(item_id):
     if type(amount) is not int or not 0 < amount <= 10**12:
         return jsonify(error="Deposit must be positive integer cents"), 400
 
-    result = deposit(user_id, item_id, amount)
+    try:
+        request_id = data.get("request_id")
+
+        if request_id is not None:
+            if not isinstance(request_id, str) or not 1 <= len(request_id) <= 100:
+                return jsonify(error="Invalid request ID"), 400
+
+        result = deposit(user_id, item_id, amount, request_id)
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
 
     if result is None:
         return jsonify(error="Savings goal not found"), 404

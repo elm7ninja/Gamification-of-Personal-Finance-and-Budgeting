@@ -14,6 +14,22 @@ const Auth = (() => {
             options.body = JSON.stringify(data);
         }
 
+        if (['POST', 'PATCH', 'PUT', 'DELETE'].includes(method)) {
+            const tokenResponse = await fetch('/api/csrf', {
+                credentials: 'same-origin',
+                cache: 'no-store'
+            });
+
+            if (!tokenResponse.ok) {
+                throw new Error('Unable to verify security token');
+            }
+
+            const tokenData = await tokenResponse.json();
+
+            options.headers['X-CSRF-Token'] =
+                tokenData.csrf_token;
+        }
+
         const response = await fetch(path, options);
         const result = await response.json();
 

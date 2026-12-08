@@ -46,7 +46,7 @@ def create_goal(user_id, name, target_cents):
     return serialize_goal(row)
 
 
-def deposit(user_id, goal_id, amount_cents):
+def deposit(user_id, goal_id, amount_cents, request_id=None):
     db = get_db()
 
     try:
@@ -61,6 +61,47 @@ def deposit(user_id, goal_id, amount_cents):
         if goal is None:
             db.rollback()
             return None
+
+        if request_id:
+            previous = db.execute(
+                """SELECT goal_id, amount_cents
+                FROM savings_deposit_requests
+                WHERE user_id = ? AND request_id = ?""",
+                (user_id, request_id)
+            ).fetchone()
+
+            if previous is not None:
+                db.rollback()
+
+                if (previous["goal_id"] != goal_id or
+                    previous["amount_cents"] != amount_cents):
+                    raise ValueError("Request ID already used")
+
+                return serialize_goal(goal)
+
+            db.execute(
+                """INSERT INTO savings_deposit_requests
+                (user_id, request_id, goal_id, amount_cents)
+                VALUES (?, ?, ?, ?)""",
+                (user_id, request_id, goal_id, amount_cents)
+            )
+
+        balance = db.execute(
+            """
+            SELECT COALESCE(SUM(
+                CASE WHEN kind = 'income'
+                THEN amount_cents
+                ELSE -amount_cents END
+            ), 0)
+            FROM transactions
+            WHERE user_id = ?
+            """,
+            (user_id,)
+        ).fetchone()[0]
+
+        if amount_cents > balance:
+            db.rollback()
+            raise ValueError("Insufficient available funds")
 
         db.execute(
             """UPDATE savings_goals
