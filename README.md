@@ -26,6 +26,21 @@ The application serves as an educational financial simulator.
 - Budget alerts
 - Persistent database storage
 
+## Application Screenshots
+
+### Dashboard
+![FinanceQuest Dashboard](dashboard.png)
+
+### Budget Management
+![Budget Management](budgets.png)
+
+### Savings Goals
+![Savings Goals](savings.png)
+
+### Interactive Mascot
+![Interactive Mascot](mascot.png)
+
+
 ## Technology Stack
 
 | Category | Technologies |
